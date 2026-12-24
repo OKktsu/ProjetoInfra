@@ -3,31 +3,25 @@
         <div class="alerta-filtro">                 
             <h1 class="sub-titulo"><i class="bi bi-clock-history"></i>Histórico</h1>
             <div class="filtros">
-                <button class="btn-padrao filtro"> <i class="bi bi-funnel"></i> Filtro</button>
+                <select class="btn-padrao filtro" aria-label="Filtrar por estado" name="filtro" [(ngModel)]="filtroEstado">
+                    <option value="">Todos os estados</option>
+                    <option *ngFor="let estado of estados" [value]="estado">{{estado}}</option>
+                </select>
                 <div class="buscar-container">
-                    <input type="text"
-                    ><i class="bi bi-search"></i>
+                    <input type="text" aria-label="Buscar" placeholder="Pessoa ou motivo" name="busca" [(ngModel)]="busca">
+                    <i class="bi bi-search"></i>
                 </div>
             </div>
             <div class="pagination">
-                <button 
-                (click)="previousPage()" 
-                [disabled]="currentPage === 1">
-                <i class="bi bi-chevron-left"></i> 
+                <button aria-label="Página anterior" (click)="paginacao.pagina = paginacao.atual(filtradas) - 1" [disabled]="paginacao.atual(filtradas) === 1">
+                    <i class="bi bi-chevron-left"></i>
                 </button>
-
-                <span class="page-info">
-                    {{currentPage}} de {{totalPages}}
-                </span>
-
-                <button 
-                (click)="nextPage()" 
-                [disabled]="currentPage === totalPages">
-                 <i class="bi bi-chevron-right"></i>
+                <span class="page-info">{{paginacao.atual(filtradas)}} de {{paginacao.total(filtradas)}}</span>
+                <button aria-label="Próxima página" (click)="paginacao.pagina = paginacao.atual(filtradas) + 1" [disabled]="paginacao.atual(filtradas) === paginacao.total(filtradas)">
+                    <i class="bi bi-chevron-right"></i>
                 </button>
-
-                <button class="button-add" (click)="expandirModalAdd()">
-                 <i class="bi bi-plus-lg"></i>
+                <button class="button-add" aria-label="Adicionar movimentação" [disabled]="!item" (click)="abrirModal()">
+                    <i class="bi bi-plus-lg"></i>
                 </button>
             </div>
         </div>
@@ -40,159 +34,107 @@
                 class="sector-tab"
                 [class.active]="currentSector === sector.id"
                 [style.border-top-color]="currentSector === sector.id ? sector.color : 'transparent'"
-                (click)="switchSector(sector.id)">
+                (click)="currentSector = sector.id">
                 <span class="sector-name">{{sector.name}}</span>
                 </button>
             </div>
+            <select class="form-select escolher-item" aria-label="Escolher item" name="item" [(ngModel)]="itemId" (ngModelChange)="paginacao.pagina = 1">
+                <option *ngFor="let opcao of estoque.itens" [value]="opcao.id">{{opcao.nome}} ({{opcao.id}})</option>
+            </select>
         </div>
-        <div class="historico" *ngIf="currentSector =='historico'">
-            <div class="header"><h2 class="sub-titulo">Teclado Mecânico RGB</h2></div>
+        <div class="historico" *ngIf="currentSector === 'historico'">
+            <div class="header"><h2 class="sub-titulo">{{item?.nome ?? 'Nenhum item cadastrado'}}</h2></div>
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>id</th>
-                            <th>pessoa</th>
-                            <th>estado</th>
-                            <th>motivo</th>
+                            <th>Data</th>
+                            <th>Pessoa</th>
+                            <th>Estado</th>
+                            <th>Motivo</th>
                             <th>Ação</th>
                         </tr>
                     </thead>
-                    <tbody *ngFor="let item of currentPageItems; let i = index">
-                        <tr>
-                            <td><span class="product-id">{{item.id}}</span></td>
-                            <td><span class="stock">{{item.pessoa}}</span></td>
-                            <td><span class="type">{{item.estado}}</span></td>
-                            <td><span class="stock">{{item.motivo}}</span></td>
-                            <td>
-                               <div class="action-btn-container">
-                                    <button class="action-btn" (click)="expandirSubTablea(i)"><i class="bi bi-chevron-down"></i></button>
-                               </div>
-                            </td>
-                        </tr>
-                        <tr  class="sub-tabela" ngClass="teste-{{i}}" style="display: none;" >
-                            <td colspan="6">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>data</th>
-                                            <th>pessoa</th>
-                                            <th>estado</th>
-                                            <th>motivo</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody *ngFor="let item of currentPageItems; let i = index">
-                                        <tr>
-                                            <td><span class="product-id">{{item.data}}</span></td>
-                                            <td><span class="stock">{{item.pessoa}}</span></td>
-                                            <td><span class="type">{{item.estado}}</span></td>
-                                            <td><span class="stock">{{item.motivo}}</span></td>
-                                        </tr>
-                                        <tr>
-                                            
-                                        </tr>
-                                    </tbody>
-                                </table> 
-                            </td>
-                        </tr>
+                    <tbody>
+                        <ng-container *ngFor="let mov of paginacao.itens(filtradas)">
+                            <tr>
+                                <td><span class="product-id">{{mov.data | date: 'dd/MM/yyyy'}}</span></td>
+                                <td><span class="stock">{{mov.pessoa}}</span></td>
+                                <td><span class="type">{{mov.estado}}</span></td>
+                                <td><span class="stock">{{mov.motivo}}</span></td>
+                                <td>
+                                    <button class="action-btn" aria-label="Ver observações" (click)="expandida = expandida === mov.id ? null : mov.id">
+                                        <i class="bi" [ngClass]="expandida === mov.id ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr *ngIf="expandida === mov.id">
+                                <td colspan="5">{{mov.observacoes || 'Sem observações.'}}</td>
+                            </tr>
+                        </ng-container>
+                        <tr *ngIf="!filtradas.length"><td colspan="5">Nenhuma movimentação encontrada.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-        <div class="informacoes" *ngIf="currentSector == 'informações'">
-            <div class="header"><h2 class="sub-titulo">Teclado Mecânico RGB</h2></div>
-            <div class="informacoes-content">
+        <div class="informacoes" *ngIf="currentSector === 'informacoes'">
+            <div class="header"><h2 class="sub-titulo">{{item?.nome ?? 'Nenhum item cadastrado'}}</h2></div>
+            <div class="informacoes-content" *ngIf="item as info">
                 <div class="input-container">
                     <label>Nome</label>
-                    <input class="product-name" type="text" value="Teclado Mecânico RGB" disabled>
+                    <input class="product-name" type="text" [value]="info.nome" disabled>
                 </div>  
                 <div class="input-container">
                     <label>Quantidade em estoque</label>
-                    <input type="text"  >
+                    <input type="text" [value]="info.estoque" disabled>
                 </div>    
                 <div class="input-container">
                     <label>Tipo</label>
-                    <select id="editType"  class="form-select" disabled>
-                    <option value="Periférico">Periférico</option>
-                    <option value="Monitor">Monitor</option>
-                    <option value="Computador">Computador</option>
-                    <option value="Audio">Audio</option>
-                    <option value="Armazenamento">Armazenamento</option>
-                    <option value="Componente">Componente</option>
-                    <option value="Rede">Rede</option>
-                    <option value="Impressora">Impressora</option>
-                    <option value="Gabinete">Gabinete</option>
-                    <option value="Refrigeração">Refrigeração</option>
-                    <option value="Tablet">Tablet</option>
-                    <option value="Smartphone">Smartphone</option>
-                    <option value="Acessório">Acessório</option>
-                    <option value="Cabo">Cabo</option>
-                    <option value="Energia">Energia</option>
-                    </select>
+                    <input type="text" [value]="info.tipo" disabled>
                 </div>
                 <div class="input-container textarea">
                     <label>Observações</label>
-                    <textarea name="" id=""></textarea>
+                    <textarea [value]="info.observacoes" disabled></textarea>
                 </div>  
             </div>
         </div>
     </main>
 </div>
-<div class="overlay" *ngIf="overlay"></div>
-<div class="modal" *ngIf="modalAdd">
+<div class="overlay" *ngIf="modalAdd" (click)="modalAdd = false"></div>
+<div class="modal" role="dialog" aria-label="Adicionar movimentação" *ngIf="modalAdd">
     <header class="modal-header">
         <h2 class="titulo">Adicionar Movimentação</h2>
-        <button class="fechar-modal" (click)="expandirModalAdd()"><i class="bi bi-x-lg"></i></button>
+        <button class="fechar-modal" aria-label="Fechar" (click)="modalAdd = false"><i class="bi bi-x-lg"></i></button>
     </header>
     <hr>
     <main>
         <div class="input-container">
-            <label>Nome</label>
-            <input class="product-name" type="text" value="Teclado Mecânico RGB" disabled>
+            <label>Item</label>
+            <input class="product-name" type="text" [value]="item?.nome" disabled>
         </div>
         <div class="input-container">
-            <label>ID</label>
-            <input type="text"  >
+            <label for="movData">Data</label>
+            <input id="movData" type="date" [(ngModel)]="formulario.data">
         </div>    
         <div class="input-container">
-            <label>Quantidade em estoque</label>
-            <input type="text"  >
+            <label for="movPessoa">Pessoa</label>
+            <input id="movPessoa" type="text" [(ngModel)]="formulario.pessoa">
         </div>    
         <div class="input-container">
-            <label>Tipo</label>
-            <select id="editType"  class="form-select">
-            <option value="Periférico">Periférico</option>
-            <option value="Monitor">Monitor</option>
-            <option value="Computador">Computador</option>
-            <option value="Audio">Audio</option>
-            <option value="Armazenamento">Armazenamento</option>
-            <option value="Componente">Componente</option>
-            <option value="Rede">Rede</option>
-            <option value="Impressora">Impressora</option>
-            <option value="Gabinete">Gabinete</option>
-            <option value="Refrigeração">Refrigeração</option>
-            <option value="Tablet">Tablet</option>
-            <option value="Smartphone">Smartphone</option>
-            <option value="Acessório">Acessório</option>
-            <option value="Cabo">Cabo</option>
-            <option value="Energia">Energia</option>
+            <label for="movEstado">Estado</label>
+            <select id="movEstado" class="form-select" [(ngModel)]="formulario.estado">
+                <option *ngFor="let estado of estados" [value]="estado">{{estado}}</option>
             </select>
         </div>
-
-        <!-- Status -->
         <div class="input-container">
-            <label for="editStatus">Status</label>
-            <select id="editStatus"  class="form-select">
-            <option value="active">Ativo</option>
-            <option value="pending">Pendente</option>
-            <option value="inactive">Inativo</option>
-            <option value="maintenance">Manutenção</option>
-            <option value="on-sale">Em Oferta</option>
-            </select>
+            <label for="movMotivo">Motivo</label>
+            <input id="movMotivo" type="text" [(ngModel)]="formulario.motivo">
         </div>
         <div class="input-container textarea">
-            <label>Observações</label>
-            <textarea name="" id=""></textarea>
+            <label for="movObs">Observações</label>
+            <textarea id="movObs" [(ngModel)]="formulario.observacoes"></textarea>
         </div>  
+        <p class="erro-formulario" role="alert" *ngIf="erro">{{erro}}</p>
+        <button class="btn-padrao btn-salvar" (click)="salvar()">Salvar</button>
     </main>
 </div>

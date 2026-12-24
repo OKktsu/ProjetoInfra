@@ -1,6 +1,6 @@
 # ProjetoInfra
 
-Estudo de Angular feito em 2025: telas de login, início, itens e histórico, para praticar componentes, rotas e formulários.
+Estudo de Angular: login, início, itens e histórico, para praticar componentes, rotas e formulários. Não tem back-end: contas, itens e movimentações ficam salvos no navegador de quem usa.
 
 Demo: https://infraprojeto.netlify.app/login
 

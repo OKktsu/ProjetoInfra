@@ -10,9 +10,10 @@
     box-shadow: 0px 15px 16px 4px rgba(0,0,0,0.04);
     border-radius: 15px;
     width: 500px;
-    height: 425px;
+    max-width: calc(100vw - 32px);
     padding: 8px 16px;
-    padding-top: 108px;
+    padding-top: 90px;
+    padding-bottom: 20px;
     margin: auto;
     overflow: visible;
     position: relative;
@@ -29,7 +30,7 @@
         justify-content: center;
         padding-top: 16px;
         position: absolute;
-        top: -34%;
+        top: -150px;
         left: 50%;
         transform: translate(-50%, 50%);
         border: 3px solid #fff;
@@ -69,16 +70,30 @@
         background-color: var(--color-secondary);
     }
 }
-.esqueceu-senha{
+.erro{
+    width: 90%;
+    margin: 0;
+    color: #c62828;
+    font-size: 14px;
+}
+.aviso{
+    margin: 0;
     color: var(--color-font2);
-    a{
+    font-size: 13px;
+    text-align: center;
+}
+.trocar-modo{
+    margin: 0;
+    color: var(--color-font2);
+    button{
+        border: none;
+        background: none;
+        padding: 0 4px;
+        cursor: pointer;
         font-family: "Handlee", cursive;
         font-size: 20px;
-        color: color-mix(in srgb, var(--color-secondary) 70%, white);
-        transition: .2s;
-        text-decoration: none;
+        color: color-mix(in srgb, var(--color-secondary) 70%, black);
         &:hover{
-            color: var(--color-secondary);
             text-decoration: underline;
         }
     }

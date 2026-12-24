@@ -1,21 +1,31 @@
 <div class="content">
     <div class="login-container">
         <i class="bi bi-person-fill"></i>    
-        <div class="inputs-container">
+        <form class="inputs-container" (ngSubmit)="enviar()">
             <h2 class="sub-titulo">
-                Login de Usuario
+                {{criandoConta ? 'Criar conta' : 'Login de Usuário'}}
             </h2>
-            <div class="input-container">
-                <label>Login</label>
-                <input type="text">
+            <div class="input-container" *ngIf="criandoConta">
+                <label for="nome">Nome</label>
+                <input id="nome" name="nome" type="text" autocomplete="name" [(ngModel)]="nome">
             </div>
             <div class="input-container">
-                <label>Senha</label>
-                <input type="{{visivel}}">
-                <i class="{{iconSenha}}" (click)="mostrarSenha()"></i>
+                <label for="login">Login</label>
+                <input id="login" name="login" type="text" autocomplete="username" [(ngModel)]="login">
             </div>
-            <button class="btn-padrao">LOGIN</button>
-            <p  class="esqueceu-senha">Esqueceu a <a href="/">senha?</a></p>
-        </div>
+            <div class="input-container">
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" [type]="senhaVisivel ? 'text' : 'password'"
+                    [autocomplete]="criandoConta ? 'new-password' : 'current-password'" [(ngModel)]="senha">
+                <i class="bi" [ngClass]="senhaVisivel ? 'bi-eye-slash' : 'bi-eye'" (click)="senhaVisivel = !senhaVisivel"></i>
+            </div>
+            <p class="erro" role="alert" *ngIf="erro">{{erro}}</p>
+            <button class="btn-padrao" type="submit">{{criandoConta ? 'CRIAR CONTA' : 'LOGIN'}}</button>
+            <p class="trocar-modo">
+                {{criandoConta ? 'Já tem conta?' : 'Ainda não tem conta?'}}
+                <button type="button" (click)="trocarModo()">{{criandoConta ? 'Entrar' : 'Criar conta'}}</button>
+            </p>
+            <p class="aviso">Projeto de estudo: a conta e os dados ficam só neste navegador.</p>
+        </form>
     </div>
 </div>

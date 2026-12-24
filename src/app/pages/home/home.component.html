@@ -4,8 +4,8 @@
             <h1 class="sub-titulo"><i class="bi bi-house"></i>Home</h1>
             <div class="filtros">
                 <div class="buscar-container">
-                    <input type="text"
-                    ><i class="bi bi-search"></i>
+                    <input type="text" aria-label="Buscar" placeholder="Buscar nos alertas" name="busca" [(ngModel)]="busca">
+                    <i class="bi bi-search"></i>
                 </div>
             </div>
         </div>
@@ -14,19 +14,19 @@
         <div class="cards-container">
             <div class="card">
                 <div class="legenda"><p>Total de itens</p></div>
-                <p class="quantidade">53</p>
+                <p class="quantidade">{{estoque.itens.length}}</p>
             </div>
             <div class="card">
                 <div class="legenda"><p>Itens Ativos</p></div>
-                <p class="quantidade">40</p>
+                <p class="quantidade">{{contar('active')}}</p>
             </div>
             <div class="card">
                 <div class="legenda"><p>Itens em manutenção</p></div>
-                <p class="quantidade">8</p>
+                <p class="quantidade">{{contar('maintenance')}}</p>
             </div>
             <div class="card">
-                <div class="legenda"><p>itens inativos</p></div>
-                <p class="quantidade">5</p>
+                <div class="legenda"><p>Itens inativos</p></div>
+                <p class="quantidade">{{contar('inactive')}}</p>
             </div>
         </div>
         <div class="container">
@@ -34,7 +34,7 @@
                 Alertas
             </h2>
             <div class="table-container">
-                <table >
+                <table>
                     <thead>
                         <tr>
                             <th>Nome do Produto</th>
@@ -44,41 +44,27 @@
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody *ngFor="let item of currentPageItems; let i = index" >
-                        <tr>
-                            <td>
-                                <div class="product-info">
-                                    <div>
-                                        <div class="product-name">{{item.name}}</div>
-                                    </div>
-                                </div>
-                            </td>
+                    <tbody>
+                        <tr *ngFor="let item of paginacao.itens(alertas)">
+                            <td><div class="product-name">{{item.nome}}</div></td>
                             <td><span class="product-id">{{item.id}}</span></td>
-                            <td><span class="stock">{{item.stock}}</span></td>
-                            <td><span class="type">{{item.type}}</span></td>
-                            <td><span class="status" [ngClass]="item.status">{{item.statusText}}</span></td>
+                            <td><span class="stock">{{item.estoque}} unid</span></td>
+                            <td><span class="type">{{item.tipo}}</span></td>
+                            <td><span class="status" [ngClass]="item.status">{{estoque.textoStatus(item.status)}}</span></td>
                         </tr>
+                        <tr *ngIf="!alertas.length"><td colspan="5">Nenhum alerta encontrado.</td></tr>
                     </tbody>
                 </table>
                 <div class="pagination">
-                    <button 
-                    (click)="previousPage()" 
-                    [disabled]="currentPage === 1">
-                    <i class="bi bi-chevron-left"></i> 
+                    <button aria-label="Página anterior" (click)="paginacao.pagina = paginacao.atual(alertas) - 1" [disabled]="paginacao.atual(alertas) === 1">
+                        <i class="bi bi-chevron-left"></i>
                     </button>
-
-                    <span class="page-info">
-                        {{currentPage}} de {{totalPages}}
-                    </span>
-
-                    <button 
-                    (click)="nextPage()" 
-                    [disabled]="currentPage === totalPages">
-                    <i class="bi bi-chevron-right"></i>
+                    <span class="page-info">{{paginacao.atual(alertas)}} de {{paginacao.total(alertas)}}</span>
+                    <button aria-label="Próxima página" (click)="paginacao.pagina = paginacao.atual(alertas) + 1" [disabled]="paginacao.atual(alertas) === paginacao.total(alertas)">
+                        <i class="bi bi-chevron-right"></i>
                     </button>
                 </div>
             </div>
         </div>
     </main>
 </div>
-

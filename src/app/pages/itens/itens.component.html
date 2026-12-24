@@ -3,32 +3,25 @@
         <div class="alerta-filtro">                 
             <h1 class="sub-titulo"><i class="bi bi-folder"></i>Itens</h1>
             <div class="filtros">
-                <button class="btn-padrao filtro"> <i class="bi bi-funnel"></i> Filtro</button>
+                <select class="btn-padrao filtro" aria-label="Filtrar por status" name="filtro" [(ngModel)]="filtroStatus">
+                    <option value="">Todos os status</option>
+                    <option *ngFor="let opcao of opcoesStatus" [value]="opcao.valor">{{opcao.texto}}</option>
+                </select>
                 <div class="buscar-container">
-                    <input type="text"
-                    ><i class="bi bi-search"></i>
+                    <input type="text" aria-label="Buscar" placeholder="Nome, ID ou tipo" name="busca" [(ngModel)]="busca">
+                    <i class="bi bi-search"></i>
                 </div>
             </div>
             <div class="pagination">
-                <button 
-                (click)="previousPage()" 
-                [disabled]="currentPage === 1">
-                <i class="bi bi-chevron-left"></i> 
+                <button aria-label="Página anterior" (click)="paginacao.pagina = paginacao.atual(filtrados) - 1" [disabled]="paginacao.atual(filtrados) === 1">
+                    <i class="bi bi-chevron-left"></i>
                 </button>
-
-                <span class="page-info">
-                    {{currentPage}} de {{totalPages}}
-                </span>
-
-                <button 
-                (click)="nextPage()" 
-                [disabled]="currentPage === totalPages">
-                 <i class="bi bi-chevron-right"></i>
+                <span class="page-info">{{paginacao.atual(filtrados)}} de {{paginacao.total(filtrados)}}</span>
+                <button aria-label="Próxima página" (click)="paginacao.pagina = paginacao.atual(filtrados) + 1" [disabled]="paginacao.atual(filtrados) === paginacao.total(filtrados)">
+                    <i class="bi bi-chevron-right"></i>
                 </button>
-
-                <button class="button-add"
-                (click)="AbrirModaladd()">
-                 <i class="bi bi-plus-lg"></i>
+                <button class="button-add" aria-label="Adicionar item" (click)="adicionar()">
+                    <i class="bi bi-plus-lg"></i>
                 </button>
             </div>
         </div>
@@ -46,10 +39,9 @@
                     <span class="sector-name">{{sector.name}}</span>
                     </button>
                 </div>
-                <div class="setor-add"><button><i class="bi bi-plus-circle"></i></button></div>
             </div>
             <div class="table-container">
-                <table *ngIf=" currentSector === 'geral'">
+                <table>
                     <thead>
                         <tr>
                             <th>Nome do Produto</th>
@@ -60,68 +52,25 @@
                             <th>Ação</th>
                         </tr>
                     </thead>
-                    <tbody *ngFor="let item of currentPageItems; let i = index" >
-                        <tr>
-                            <td>
-                                <div class="product-info">
-                                    <div>
-                                        <div class="product-name">{{item.name}}</div>
-                                    </div>
-                                </div>
-                            </td>
+                    <tbody>
+                        <tr *ngFor="let item of paginacao.itens(filtrados)">
+                            <td><div class="product-name">{{item.nome}}</div></td>
                             <td><span class="product-id">{{item.id}}</span></td>
-                            <td><span class="stock">{{item.stock}}</span></td>
-                            <td><span class="type">{{item.type}}</span></td>
-                            <td><span class="status" [ngClass]="item.status">{{item.statusText}}</span></td>
+                            <td><span class="stock">{{item.estoque}} unid</span></td>
+                            <td><span class="type">{{item.tipo}}</span></td>
+                            <td><span class="status" [ngClass]="item.status">{{estoque.textoStatus(item.status)}}</span></td>
                             <td>
                                <div class="action-btn-container">
-                                    <button class="action-btn" (click)="openAcoes(i)"><i class="bi bi-three-dots"></i></button>
-                                    <div class="dropdown-menu" *ngIf="openMenuIndex === i">
-                                        <button>Editar</button>
-                                        <button (click)="abrirModal(item)">Ver Detalhes</button>
-                                        <button (click)="abrirModalExcluir()" class="excluir">Excluir</button>
+                                    <button class="action-btn" [attr.aria-label]="'Ações de ' + item.nome" (click)="openAcoes(item.id)"><i class="bi bi-three-dots"></i></button>
+                                    <div class="dropdown-menu" *ngIf="openMenuId === item.id">
+                                        <button (click)="editar(item)">Editar</button>
+                                        <button (click)="verDetalhes(item)">Ver Detalhes</button>
+                                        <button (click)="confirmarExclusao(item)" class="excluir">Excluir</button>
                                     </div>
                                </div>
                             </td>
                         </tr>
-                    </tbody>
-                </table>
-                <table *ngIf="currentSector != 'geral'">
-                    <thead>
-                        <tr>
-                            <th>Nome do Produto</th>
-                            <th>ID do Produto</th>
-                            <th>Estoque</th>
-                            <th>Tipo</th>
-                            <th>Status</th>
-                            <th>Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody *ngFor="let item of sectorStocks[currentSector]; let i = index" >
-                        <tr>
-                            <td>
-                                <div class="product-info">
-                                    <div>
-                                        <div class="product-name">{{item.name}}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td><span class="product-id">{{item.id}}</span></td>
-                            <td><span class="stock">{{item.stock}}</span></td>
-                            <td><span class="type">{{item.type}}</span></td>
-                            <td><span class="status" [ngClass]="item.status">{{item.statusText}}</span></td>
-                            <td>
-                               <div class="action-btn-container">
-                                    <button class="action-btn" (click)="openAcoes(i)"><i class="bi bi-three-dots"></i></button>
-                                    <div class="dropdown-menu" *ngIf="openMenuIndex === i">
-                                        <button>Editar</button>
-                                        <button (click)="abrirModal(item)">Ver Detalhes</button>
-                                        <button class="excluir">Excluir</button>
-                                        <!-- <button><a href="/historico">historico</a> </button> -->
-                                    </div>
-                               </div>
-                            </td>
-                        </tr>
+                        <tr *ngIf="!filtrados.length"><td colspan="6">Nenhum item encontrado.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -129,102 +78,89 @@
     </main>
 </div>
 
-<div class="overlay" *ngIf="overlay"></div>
-<div class="modal" *ngIf="openModal">
+<div class="overlay" *ngIf="modal" (click)="fechar()"></div>
+<div class="modal" role="dialog" aria-label="Detalhes" *ngIf="modal === 'detalhes' && selecionado as item">
     <header class="modal-header">
         <h2 class="titulo">Detalhes</h2>
-        <button class="fechar-modal" (click)="abrirModal(null)"><i class="bi bi-x-lg"></i></button>
+        <button class="fechar-modal" aria-label="Fechar" (click)="fechar()"><i class="bi bi-x-lg"></i></button>
     </header>
     <hr>
     <main>
         <div class="input-container">
             <label>Nome</label>
-            <input class="product-name" type="text" [value]="itemSelecionado.name" disabled>
+            <input class="product-name" type="text" [value]="item.nome" disabled>
         </div>
-        <span class="status" [ngClass]="itemSelecionado.status">{{itemSelecionado.statusText}}</span>    
+        <span class="status" [ngClass]="item.status">{{estoque.textoStatus(item.status)}}</span>    
         <div class="input-container">
             <label>ID</label>
-            <input type="text" [value]="itemSelecionado.id" disabled>
+            <input type="text" [value]="item.id" disabled>
         </div>    
         <div class="input-container">
             <label>Quantidade em estoque</label>
-            <input type="text" [value]="itemSelecionado.stock" disabled>
+            <input type="text" [value]="item.estoque" disabled>
         </div>    
         <div class="input-container">
             <label>Tipo</label>
-            <input type="text" [value]="itemSelecionado.type" disabled>
+            <input type="text" [value]="item.tipo" disabled>
         </div>  
         <div class="input-container textarea">
             <label>Observações</label>
-            <textarea name="" id=""></textarea>
+            <textarea [value]="item.observacoes" disabled></textarea>
         </div>  
     </main>
 </div>
-<div class="modal" *ngIf="openModalAdd">
+<div class="modal" role="dialog" aria-label="Item" *ngIf="modal === 'formulario'">
     <header class="modal-header">
-        <h2 class="titulo">Adicionar itens</h2>
-        <button class="fechar-modal" (click)="AbrirModaladd()"><i class="bi bi-x-lg"></i></button>
+        <h2 class="titulo">{{selecionado ? 'Editar item' : 'Adicionar item'}}</h2>
+        <button class="fechar-modal" aria-label="Fechar" (click)="fechar()"><i class="bi bi-x-lg"></i></button>
     </header>
     <hr>
     <main>
         <div class="input-container">
-            <label>Nome</label>
-            <input class="product-name" type="text" >
+            <label for="itemNome">Nome</label>
+            <input id="itemNome" class="product-name" type="text" [(ngModel)]="formulario.nome">
         </div>
-        <span class="status" ></span>    
         <div class="input-container">
-            <label>ID</label>
-            <input type="text" >
+            <label for="itemId">ID</label>
+            <input id="itemId" type="text" [(ngModel)]="formulario.id">
         </div>    
         <div class="input-container">
-            <label>Quantidade em estoque</label>
-            <input type="text">
+            <label for="itemEstoque">Quantidade em estoque</label>
+            <input id="itemEstoque" type="number" min="0" step="1" [(ngModel)]="formulario.estoque">
         </div>    
         <div class="input-container">
-            <label for="editType">Tipo</label>
-            <select id="editType"  class="form-select">
-            <option value="Periférico">Periférico</option>
-            <option value="Monitor">Monitor</option>
-            <option value="Computador">Computador</option>
-            <option value="Audio">Audio</option>
-            <option value="Armazenamento">Armazenamento</option>
-            <option value="Componente">Componente</option>
-            <option value="Rede">Rede</option>
-            <option value="Impressora">Impressora</option>
-            <option value="Gabinete">Gabinete</option>
-            <option value="Refrigeração">Refrigeração</option>
-            <option value="Tablet">Tablet</option>
-            <option value="Smartphone">Smartphone</option>
-            <option value="Acessório">Acessório</option>
-            <option value="Cabo">Cabo</option>
-            <option value="Energia">Energia</option>
+            <label for="itemTipo">Tipo</label>
+            <select id="itemTipo" class="form-select" [(ngModel)]="formulario.tipo">
+                <option *ngFor="let tipo of tipos" [value]="tipo">{{tipo}}</option>
             </select>
         </div>
-
-        <!-- Status -->
         <div class="input-container">
-            <label for="editStatus">Status</label>
-            <select id="editStatus"  class="form-select">
-            <option value="active">Ativo</option>
-            <option value="pending">Pendente</option>
-            <option value="inactive">Inativo</option>
-            <option value="maintenance">Manutenção</option>
-            <option value="on-sale">Em Oferta</option>
+            <label for="itemStatus">Status</label>
+            <select id="itemStatus" class="form-select" [(ngModel)]="formulario.status">
+                <option *ngFor="let opcao of opcoesStatus" [value]="opcao.valor">{{opcao.texto}}</option>
+            </select>
+        </div>
+        <div class="input-container">
+            <label for="itemSetor">Setor</label>
+            <select id="itemSetor" class="form-select" [(ngModel)]="formulario.setor">
+                <option *ngFor="let sector of sectors" [value]="sector.id">{{sector.name}}</option>
             </select>
         </div>
         <div class="input-container textarea">
-            <label>Observações</label>
-            <textarea name="" id=""></textarea>
+            <label for="itemObs">Observações</label>
+            <textarea id="itemObs" [(ngModel)]="formulario.observacoes"></textarea>
         </div>  
+        <p class="erro-formulario" role="alert" *ngIf="erro">{{erro}}</p>
+        <button class="btn-padrao btn-salvar" (click)="salvar()">Salvar</button>
     </main>
 </div>
-<div class="modal modal-excluir" *ngIf="openModalExcluir">
+<div class="modal modal-excluir" role="dialog" aria-label="Excluir item" *ngIf="modal === 'excluir'">
     <header class="modal-header">
-        <h2 class="titulo">Excuir Item?</h2>
-        <button class="fechar-modal" (click)="abrirModalExcluir()"><i class="bi bi-x-lg"></i></button>
+        <h2 class="titulo">Excluir {{selecionado?.nome}}?</h2>
+        <button class="fechar-modal" aria-label="Fechar" (click)="fechar()"><i class="bi bi-x-lg"></i></button>
     </header>
     <main>
-        <button class="btn-padrao">Não</button>
-        <button class="btn-padrao modal-excluir-button">Sim</button>
+        <button class="btn-padrao" (click)="fechar()">Não</button>
+        <button class="btn-padrao modal-excluir-button" (click)="excluir()">Sim</button>
     </main>
 </div>
