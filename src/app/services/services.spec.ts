@@ -20,6 +20,21 @@ describe('serviços', () => {
     expect(auth.logado).toBeTrue();
   });
 
+  it('entra como visitante sem mexer nas outras contas', async () => {
+    const auth = new AuthService();
+    await auth.cadastrar('Ana', 'ana', 'senha123');
+    auth.sair();
+
+    auth.entrarComoVisitante();
+    expect(auth.logado).toBeTrue();
+    auth.sair();
+    auth.entrarComoVisitante();
+    auth.sair();
+
+    expect(await auth.entrar('visitante', 'qualquer')).toContain('incorretos');
+    expect(await auth.entrar('ana', 'senha123')).toBeNull();
+  });
+
   it('cria, edita e exclui itens, e guarda tudo no navegador', () => {
     const estoque = new EstoqueService();
     const item: Item = { id: 'x1', nome: 'Cadeira', estoque: 2, tipo: 'Acessório', status: 'active', setor: 'rh', observacoes: '' };

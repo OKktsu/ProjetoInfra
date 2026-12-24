@@ -9,6 +9,7 @@ interface Conta {
 
 const CONTAS = 'infra:contas';
 const SESSAO = 'infra:sessao';
+const VISITANTE = 'visitante';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -39,6 +40,15 @@ export class AuthService {
 
     salvar(SESSAO, loginLimpo);
     return null;
+  }
+
+  /** Abre a demonstração sem cadastro. A conta não tem senha, então só este botão entra nela. */
+  entrarComoVisitante(): void {
+    const contas = this.contas();
+    if (!contas.some((conta) => conta.login === VISITANTE)) {
+      salvar(CONTAS, [...contas, { nome: 'Visitante', login: VISITANTE, senhaHash: '' }]);
+    }
+    salvar(SESSAO, VISITANTE);
   }
 
   sair(): void {

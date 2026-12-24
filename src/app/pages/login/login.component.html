@@ -21,6 +21,7 @@
             </div>
             <p class="erro" role="alert" *ngIf="erro">{{erro}}</p>
             <button class="btn-padrao" type="submit">{{criandoConta ? 'CRIAR CONTA' : 'LOGIN'}}</button>
+            <button class="btn-visitante" type="button" (click)="visitar()">Entrar como visitante</button>
             <p class="trocar-modo">
                 {{criandoConta ? 'Já tem conta?' : 'Ainda não tem conta?'}}
                 <button type="button" (click)="trocarModo()">{{criandoConta ? 'Entrar' : 'Criar conta'}}</button>
