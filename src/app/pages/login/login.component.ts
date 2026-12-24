@@ -25,6 +25,11 @@ export class LoginComponent {
     this.erro = null;
   }
 
+  async visitar(): Promise<void> {
+    this.auth.entrarComoVisitante();
+    await this.router.navigateByUrl('/');
+  }
+
   async enviar(): Promise<void> {
     this.erro = this.criandoConta
       ? await this.auth.cadastrar(this.nome, this.login, this.senha)

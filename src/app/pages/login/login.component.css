@@ -70,6 +70,20 @@
         background-color: var(--color-secondary);
     }
 }
+.btn-visitante{
+    width: 90%;
+    padding: 8px 16px;
+    border: 2px solid var(--color-secondary);
+    border-radius: 5px;
+    background: none;
+    color: color-mix(in srgb, var(--color-secondary) 60%, black);
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    &:hover{
+        background-color: color-mix(in srgb, var(--color-secondary) 12%, white);
+    }
+}
 .erro{
     width: 90%;
     margin: 0;
