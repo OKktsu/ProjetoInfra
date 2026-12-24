@@ -537,3 +537,16 @@ tbody{
     display: flex;
     background: #fafafa;
 }
+.btn-salvar{
+    margin-left: auto;
+    padding: 10px 24px;
+    background-color: color-mix(in srgb, var(--color-secondary) 90%, white);
+    color: #fff;
+    &:hover{
+        background-color: var(--color-secondary);
+    }
+}
+.erro-formulario{
+    color: #c62828;
+    font-size: 14px;
+}
